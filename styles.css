@@ -1,0 +1,60 @@
+:root { --green: #0e7a5f; --green-dark: #0a5c48; --ink: #1c2420; --muted: #5a6b63; --line: #d8e2dc; --bg: #f6faf7; --card: #fff; --warn: #8a5a00; --danger: #a63220; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); line-height: 1.55; }
+.hero { background: var(--green); color: #fff; padding: 2rem 1rem 1.5rem; }
+.hero h1 { margin: 0 0 .25rem; font-size: 2rem; }
+.hero p { margin: .25rem 0; }
+.hero a { color: #d6f5e8; }
+.tagline { font-size: 1.15rem; }
+.spec-note { font-size: .85rem; opacity: .95; }
+main { max-width: 880px; margin: 0 auto; padding: 1rem; }
+section { margin-bottom: 2rem; }
+h2 { border-bottom: 2px solid var(--green); padding-bottom: .25rem; }
+a { color: var(--green-dark); }
+.room-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .75rem; }
+.room-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: .9rem 1rem; }
+.room-card h3 { margin: 0 0 .3rem; font-size: 1.05rem; }
+.room-card .price { font-weight: 700; font-size: 1.15rem; color: var(--green-dark); margin: .2rem 0; }
+.room-card .price span { font-weight: 400; font-size: .85rem; color: var(--muted); }
+.room-card p { margin: .2rem 0; }
+.facilities { font-size: .9rem; color: var(--muted); }
+.badge { font-size: .75rem; padding: .1rem .45rem; border-radius: 999px; vertical-align: middle; }
+.badge.ok { background: #dcf5e5; color: #0a5c48; }
+.badge.full { background: #fbe3df; color: var(--danger); }
+.booking-form { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1rem; }
+.booking-form label { display: flex; flex-direction: column; font-size: .9rem; gap: .25rem; }
+.booking-form input, .booking-form select { padding: .5rem; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+button { background: var(--green); color: #fff; border: 0; border-radius: 6px; padding: .55rem 1rem; font: inherit; cursor: pointer; }
+button:hover { background: var(--green-dark); }
+#booking-result { font-weight: 600; }
+/* --- agent chat --- */
+.kk-chat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1rem; }
+.kk-messages { max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: .6rem; margin-bottom: .75rem; }
+.kk-msg { border-radius: 8px; padding: .6rem .8rem; max-width: 95%; }
+.kk-msg strong { display: block; font-size: .8rem; color: var(--muted); margin-bottom: .15rem; }
+.kk-user { background: #e3f2ec; align-self: flex-end; }
+.kk-assistant { background: #f0f3f1; align-self: flex-start; }
+.kk-form { display: flex; gap: .5rem; }
+.kk-input { flex: 1; padding: .55rem; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+.kk-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .6rem; }
+.kk-chip { background: #eef5f1; color: var(--green-dark); border: 1px solid var(--line); font-size: .85rem; padding: .3rem .6rem; }
+.kk-settings, .kk-activity-box { margin-top: .8rem; font-size: .9rem; }
+.kk-settings summary, .kk-activity-box summary { cursor: pointer; font-weight: 600; }
+.kk-settings-body { display: flex; flex-direction: column; gap: .4rem; margin-top: .5rem; }
+.kk-field { padding: .5rem; border: 1px solid var(--line); border-radius: 6px; font: inherit; width: 100%; }
+.kk-label { font-size: .85rem; color: var(--muted); }
+.kk-btn-ghost { background: #e8ece9; color: var(--ink); }
+.kk-status { font-size: .9rem; }
+.kk-note { font-size: .85rem; color: var(--muted); }
+.kk-activity { list-style: none; padding: 0; margin: .5rem 0 0; max-height: 180px; overflow-y: auto; font-size: .82rem; font-family: ui-monospace, monospace; }
+.kk-activity li { padding: .15rem 0; border-bottom: 1px dotted var(--line); }
+.kk-log-error { color: var(--danger); }
+.kk-log-ok { color: var(--green-dark); }
+.kk-error { background: #fbe3df; border: 1px solid var(--danger); border-radius: 8px; padding: 1rem; }
+.kk-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 1rem; }
+.kk-dialog { background: #fff; border-radius: 10px; padding: 1.2rem; max-width: 480px; width: 100%; }
+.kk-dialog h3 { margin-top: 0; }
+.kk-dialog ul { padding-left: 1.1rem; }
+.kk-dialog button { margin-right: .5rem; }
+footer { max-width: 880px; margin: 0 auto; padding: 0 1rem 2rem; color: var(--muted); font-size: .85rem; }
+code { background: #eef2ef; padding: .05rem .3rem; border-radius: 4px; font-size: .9em; }

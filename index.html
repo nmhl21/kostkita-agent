@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KostKita Agent — cari kost di Makassar, tanya agen</title>
+<meta name="description" content="KostKita: situs kost agentic. Tanya agen soal kamar, harga dan fasilitas, lalu booking lihat kost. Jaringan agen terbuka (.json) yang jalan di browser.">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header class="hero">
+  <h1>KostKita Agent</h1>
+  <p class="tagline">Cari kost di Makassar — tanya agen, bukan scroll tanpa ujung.</p>
+  <p class="spec-note">Situs agentic terbuka · spesifikasi <a href="https://github.com/cognizant-ai-labs/agentic-web">Open Agentic Web (MVP 0.3)</a> ·
+    <a href="./agent-manifest.json">agent-manifest.json</a> ·
+    <a href="./kost_finder.network.json">kost_finder.network.json</a> ·
+    <a href="./links.json">links.json</a></p>
+</header>
+
+<main>
+  <section aria-labelledby="rooms-h">
+    <h2 id="rooms-h">Kamar kost (data demo)</h2>
+    <p>Enam kamar fiktif di Makassar, harga per bulan. Agen membaca data ini langsung dari situs — bukan dari hafalan.</p>
+    <div id="room-list" class="room-grid"></div>
+  </section>
+
+  <section aria-labelledby="book-h">
+    <h2 id="book-h">Booking lihat kost</h2>
+    <form id="booking-form" class="booking-form">
+      <label>Kamar
+        <select id="bk-room"></select>
+      </label>
+      <label>Nama Anda
+        <input id="bk-name" type="text" placeholder="cth. Nur" autocomplete="name">
+      </label>
+      <label>Tanggal lihat
+        <input id="bk-date" type="date">
+      </label>
+      <button type="submit">Booking (demo, tanpa bayar)</button>
+    </form>
+    <p id="booking-result" role="status"></p>
+    <div id="booking-list"></div>
+  </section>
+
+  <section aria-labelledby="agent-h">
+    <h2 id="agent-h">Tanya agen KostKita</h2>
+    <p>Agen berjalan di browser Anda. Tanpa kunci, ia menjawab dalam <strong>mode demo</strong> (simulasi lokal dari data situs, tanpa panggilan LLM).
+    Dengan kunci Anda sendiri (BYOK — Otari, OpenRouter, Gemini, atau router OpenAI-compatible lain), agen sungguhan yang menjawab, dan kunci itu tidak pernah keluar dari browser Anda.</p>
+    <div id="agent-mount"><p>Memuat jaringan agen…</p></div>
+  </section>
+
+  <section aria-labelledby="peer-h">
+    <h2 id="peer-h">Jaringan peer: Laundry Partner</h2>
+    <p>KostKita terhubung ke satu situs agentic lain: <strong>KostKita Laundry Partner</strong>
+    (<a href="./peer-laundry/agent-manifest.json">manifest</a> ·
+    <a href="./peer-laundry/laundry.network.json">laundry.network.json</a>).
+    Tanya agen soal “harga laundry” — agen meminta izin Anda dulu lewat kartu persetujuan, lalu menjalankan network peer itu di browser Anda, memakai router dan kunci Anda. Peer tidak pernah menerima kunci Anda.</p>
+  </section>
+
+  <section aria-labelledby="how-h">
+    <h2 id="how-h">Cara kerja (untuk juri &amp; pengembang)</h2>
+    <ul>
+      <li><strong>Manifest:</strong> <code>agent-manifest.json</code> — daftar network, <code>front_man</code>, <code>hocon</code>, router BYOK, <code>peer_policy: consent</code>.</li>
+      <li><strong>Network:</strong> <code>kost_finder.network.json</code> — 3 agen data-only (<code>front_desk_coordinator</code>, <code>room_specialist</code>, <code>booking_specialist</code>) dengan skema JSON Schema.</li>
+      <li><strong>Runtime:</strong> <code>runtime/runtime.js</code> — memuat + memvalidasi network, menjalankan agent loop di browser, membatasi hop/panggilan/waktu, meminta konfirmasi untuk aksi tulis.</li>
+      <li><strong>Aksi situs:</strong> <code>runtime/site-actions.js</code> — <code>get_kost_state</code>, <code>book_viewing</code>, <code>cancel_booking</code> (argumen divalidasi skema).</li>
+      <li><strong>Peer:</strong> <code>links.json</code> memetakan <code>laundry_partner</code> ke <code>./peer-laundry/laundry_network</code>.</li>
+      <li><strong>Validasi:</strong> <code>node scripts/validate.mjs</code> memeriksa manifest + network + links terhadap aturan MVP 0.3.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <p>KostKita Agent — entri Open Agentic Web Challenge (Cognizant). Data kamar fiktif untuk demo. Kode: MIT. Tidak ada server, tidak ada pelacakan, tidak ada kunci yang dikirim ke mana pun.</p>
+</footer>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>
