@@ -445,50 +445,57 @@ export async function boot(mount, opts) {
       { role: 'system', content: sys },
       { role: 'user', content: inquiry },
     ];
-    const msg = await callModel(messages, toolsForModel());
-    if (!msg) throw new Error('empty response from router');
-    const toolCalls = msg.tool_calls || [];
-    if (!toolCalls.length) return msg.content || '(agen tidak memberikan jawaban teks)';
-    let lastText = msg.content || '';
-    for (const tc of toolCalls) {
-      state.calls += 1;
-      if (state.calls > MAX_TOOL_CALLS) throw new Error(`tool-call budget exceeded (max ${MAX_TOOL_CALLS})`);
-      const fn = tc.function?.name || '';
-      let args = {};
-      try { args = JSON.parse(tc.function?.arguments || '{}'); } catch { throw new Error(`invalid tool arguments JSON for ${fn}`); }
-      if (fn.startsWith('agent_')) {
-        const target = fn.slice('agent_'.length);
-        if (target in peerBindings) {
-          log('info', `${agentName} → peer network ${target} (consent-gated)`);
-          lastText = await runPeerAgent(target, args.inquiry || inquiry, state);
+    // Proper agent loop: tool results go back to the model, which then
+    // answers (or calls another tool), until it replies with plain text.
+    for (let round = 0; round < 6; round += 1) {
+      if (Date.now() - state.startedAt > WALL_BUDGET_MS) throw new Error('execution time budget exceeded');
+      const msg = await callModel(messages, toolsForModel());
+      if (!msg) throw new Error('empty response from router');
+      const toolCalls = msg.tool_calls || [];
+      if (!toolCalls.length) return msg.content || '(agen tidak memberikan jawaban teks)';
+      messages.push({ role: 'assistant', content: msg.content || null, tool_calls: toolCalls });
+      for (const tc of toolCalls) {
+        state.calls += 1;
+        if (state.calls > MAX_TOOL_CALLS) throw new Error(`tool-call budget exceeded (max ${MAX_TOOL_CALLS})`);
+        const fn = tc.function?.name || '';
+        let args = {};
+        try { args = JSON.parse(tc.function?.arguments || '{}'); } catch { throw new Error(`invalid tool arguments JSON for ${fn}`); }
+        let resultText;
+        if (fn.startsWith('agent_')) {
+          const target = fn.slice('agent_'.length);
+          if (target in peerBindings) {
+            log('info', `${agentName} \u2192 peer network ${target} (consent-gated)`);
+            resultText = await runPeerAgent(target, args.inquiry || inquiry, state);
+          } else {
+            log('info', `${agentName} \u2192 agent ${target}`);
+            resultText = await runAgent(target, args.inquiry || inquiry, depth + 1, state);
+          }
+        } else if (fn.startsWith('website_')) {
+          const actionName = fn.slice('website_'.length);
+          const action = actionDefs.find((a) => a.name === actionName);
+          if (!action) throw new Error(`unknown site action ${actionName}`);
+          const errs = validateArgs(action.parameters, args);
+          if (errs.length) throw new Error(`invalid arguments for ${actionName}: ${errs.join('; ')}`);
+          log('info', `${agentName} \u2192 site action ${actionName} ${JSON.stringify(args)}`);
+          if (action.effect === 'write') {
+            const ok = await confirmWrite(`Jalankan aksi: ${actionName}?`, Object.entries(args).map(([k, v]) => [k, String(v)]));
+            if (!ok) { log('info', `visitor cancelled action ${actionName}.`); return 'Aksi dibatalkan oleh Anda \u2014 tidak ada perubahan.'; }
+          }
+          let result;
+          try {
+            result = await action.handler(args);
+          } catch (e) {
+            throw new Error(`site action ${actionName} failed: ${e.message}`);
+          }
+          log('ok', `action ${actionName} receipt: ${JSON.stringify(result).slice(0, 200)}`);
+          resultText = typeof result === 'string' ? result : JSON.stringify(result);
         } else {
-          log('info', `${agentName} → agent ${target}`);
-          lastText = await runAgent(target, args.inquiry || inquiry, depth + 1, state);
+          throw new Error(`unknown tool ${fn}`);
         }
-      } else if (fn.startsWith('website_')) {
-        const actionName = fn.slice('website_'.length);
-        const action = actionDefs.find((a) => a.name === actionName);
-        if (!action) throw new Error(`unknown site action ${actionName}`);
-        const errs = validateArgs(action.parameters, args);
-        if (errs.length) throw new Error(`invalid arguments for ${actionName}: ${errs.join('; ')}`);
-        log('info', `${agentName} → site action ${actionName} ${JSON.stringify(args)}`);
-        let result;
-        if (action.effect === 'write') {
-          const ok = await confirmWrite(`Jalankan aksi: ${actionName}?`, Object.entries(args).map(([k, v]) => [k, String(v)]));
-          if (!ok) { log('info', `visitor cancelled action ${actionName}.`); return 'Aksi dibatalkan oleh Anda — tidak ada perubahan.'; }
-        }
-        try {
-          result = await action.handler(args);
-        } catch (e) {
-          throw new Error(`site action ${actionName} failed: ${e.message}`);
-        }
-        log('ok', `action ${actionName} receipt: ${JSON.stringify(result).slice(0, 200)}`);
-        lastText = typeof result === 'string' ? result : JSON.stringify(result);
-      } else {
-        throw new Error(`unknown tool ${fn}`);
+        messages.push({ role: 'tool', tool_call_id: tc.id || fn, name: fn, content: String(resultText) });
       }
     }
-    return lastText;
+    throw new Error('agent loop did not finish within 6 model rounds');
   }
 
   async function runPeerAgent(symbolicName, inquiry, state) {
