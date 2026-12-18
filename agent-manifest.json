@@ -1,1 +1,82 @@
-{"actions":{"agentTools":["get_kost_state","book_viewing","cancel_booking"],"module":"./runtime/site-actions.js","version":1},"agent_mcp":{"available":false,"front_man":"front_desk_coordinator","network":"kost_finder","protocol":"nsdeploy-agent-mcp/v1","reason":"This is a static bundle; a public MCP facade requires an application host."},"allowed_peers":["self"],"brand":"KostKita Agent","deployment":{"browser_mock":false,"direct_byok":true,"direct_mcp_requires_cors":true,"mode":"static","public_mcp_facade":false,"self_contained_runtime":true},"linking":{"exports":[{"aliases":["kost_finder","front_desk_coordinator"],"front_man":"front_desk_coordinator","network":"kost_finder","url":"kost_finder"}],"imports":["laundry_partner"],"link_updates":{"mode":"browser-local"},"protocol":"nsdeploy-link/v1"},"llm_router":{"base_url":null,"byok_router":"https://api.otari.ai/api/v1","mock":false,"note":"No publisher-funded default inference. The visitor brings their own key (BYOK): Otari, OpenRouter, Gemini (OpenAI-compatible) or any OpenAI-compatible router. Without a key the site runs in clearly-labelled demo mode with a local rule-based simulator and no LLM call."},"networks":[{"description":"Ask about kost rooms in Makassar, compare prices and facilities, or book a demo viewing.","front_man":"front_desk_coordinator","hocon":"./kost_finder.network.json","name":"kost_finder","sample_queries":["Kost putri di bawah 900 ribu, ada yang tersedia?","Kost mana yang ada AC dan kamar mandi dalam?","Bantu saya booking lihat Kost Anggrek hari Sabtu.","Berapa harga laundry di tempat partner kalian?"],"tags":["deployed","static"]}],"peer_policy":{"deny_origins":[],"mode":"consent","note":"Peer networks load only after the visitor approves a consent card naming the origin and purpose. Approval is remembered for the session only. The peer runs in the caller's browser on the caller's router and never receives the visitor's key."},"theme":{"primary":"#0e7a5f"}}
+{
+  "actions": {
+    "agentTools": [
+      "get_kost_state",
+      "book_viewing",
+      "cancel_booking"
+    ],
+    "module": "./runtime/site-actions.js",
+    "version": 1
+  },
+  "agent_mcp": {
+    "available": false,
+    "front_man": "front_desk_coordinator",
+    "network": "kost_finder",
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "allowed_peers": [
+    "https://nmhl21.github.io"
+  ],
+  "brand": "KostKita Agent",
+  "deployment": {
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "mode": "static",
+    "public_mcp_facade": false,
+    "self_contained_runtime": true
+  },
+  "linking": {
+    "exports": [
+      {
+        "aliases": [
+          "kost_finder",
+          "front_desk_coordinator"
+        ],
+        "front_man": "front_desk_coordinator",
+        "network": "kost_finder",
+        "url": "kost_finder"
+      }
+    ],
+    "imports": [
+      "laundry_partner"
+    ],
+    "link_updates": {
+      "mode": "browser-local"
+    },
+    "protocol": "nsdeploy-link/v1"
+  },
+  "llm_router": {
+    "base_url": null,
+    "byok_router": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "note": "No publisher-funded default inference. The visitor brings their own key (BYOK): Otari, OpenRouter, Gemini (OpenAI-compatible) or any OpenAI-compatible router. Without a key the site runs in clearly-labelled demo mode with a local rule-based simulator and no LLM call."
+  },
+  "networks": [
+    {
+      "description": "Ask about kost rooms in Makassar, compare prices and facilities, or book a demo viewing.",
+      "front_man": "front_desk_coordinator",
+      "hocon": "./kost_finder.network.json",
+      "name": "kost_finder",
+      "sample_queries": [
+        "Kost putri di bawah 900 ribu, ada yang tersedia?",
+        "Kost mana yang ada AC dan kamar mandi dalam?",
+        "Bantu saya booking lihat Kost Anggrek hari Sabtu.",
+        "Berapa harga laundry di tempat partner kalian?"
+      ],
+      "tags": [
+        "deployed",
+        "static"
+      ]
+    }
+  ],
+  "peer_policy": {
+    "deny_origins": [],
+    "mode": "consent",
+    "note": "Peer networks load only after the visitor approves a consent card naming the origin and purpose. Approval is remembered for the session only. The peer runs in the caller's browser on the caller's router and never receives the visitor's key."
+  },
+  "theme": {
+    "primary": "#0e7a5f"
+  }
+}

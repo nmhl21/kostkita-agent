@@ -64,7 +64,7 @@
       <li><strong>Network:</strong> <code>kost_finder.network.json</code> — 3 agen data-only (<code>front_desk_coordinator</code>, <code>room_specialist</code>, <code>booking_specialist</code>) dengan skema JSON Schema.</li>
       <li><strong>Runtime:</strong> <code>runtime/runtime.js</code> — memuat + memvalidasi network, menjalankan agent loop di browser, membatasi hop/panggilan/waktu, meminta konfirmasi untuk aksi tulis.</li>
       <li><strong>Aksi situs:</strong> <code>runtime/site-actions.js</code> — <code>get_kost_state</code>, <code>book_viewing</code>, <code>cancel_booking</code> (argumen divalidasi skema).</li>
-      <li><strong>Peer:</strong> <code>links.json</code> memetakan <code>laundry_partner</code> ke <code>./peer-laundry/laundry_network</code>.</li>
+      <li><strong>Peer:</strong> <code>links.json</code> memetakan <code>laundry_partner</code> ke <code>https://nmhl21.github.io/kostkita-agent/peer-laundry/laundry_network</code>.</li>
       <li><strong>Validasi:</strong> <code>node scripts/validate.mjs</code> memeriksa manifest + network + links terhadap aturan MVP 0.3.</li>
     </ul>
   </section>

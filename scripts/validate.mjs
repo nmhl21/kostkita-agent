@@ -46,7 +46,10 @@ console.log('— links.json —');
 check(links.version === 1, 'links.json version 1');
 const bindings = links.networks?.[manifest.networks[0].name] || {};
 for (const [symbol, target] of Object.entries(bindings)) {
-  const targetPath = target.replace(/^\.\//, '');
+  // Full https peer URLs on this site map back to the local folder.
+  const targetPath = target
+    .replace(/^https:\/\/nmhl21\.github\.io\/kostkita-agent\//, '')
+    .replace(/^\.\//, '');
   const netName = targetPath.split('/').pop();
   const base = targetPath.slice(0, targetPath.lastIndexOf('/'));
   check(existsSync(join(root, base, 'agent-manifest.json')), `peer manifest exists for "${symbol}" (${base}/agent-manifest.json)`);

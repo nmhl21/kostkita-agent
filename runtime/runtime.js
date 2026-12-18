@@ -165,7 +165,7 @@ export async function boot(mount, opts) {
   input.type = 'text';
   input.placeholder = 'Tanya tentang kost… contoh: kost putri di bawah 900 ribu?';
   input.setAttribute('aria-label', 'Pesan untuk agen');
-  const send = el('button', 'kk-send', 'Kirim');
+  const send = el('button', 'kk-send', 'Kirim (Send)');
   send.type = 'submit';
   form.append(input, send);
   const chips = el('div', 'kk-chips');
@@ -207,9 +207,9 @@ export async function boot(mount, opts) {
   keyInput.type = 'password';
   keyInput.placeholder = 'API key (disimpan hanya di localStorage browser ini)';
   keyInput.autocomplete = 'off';
-  const saveBtn = el('button', 'kk-btn', 'Simpan & mulai');
+  const saveBtn = el('button', 'kk-btn', 'Save and start (Simpan & mulai)');
   saveBtn.type = 'button';
-  const clearBtn = el('button', 'kk-btn kk-btn-ghost', 'Hapus kunci tersimpan');
+  const clearBtn = el('button', 'kk-btn kk-btn-ghost', 'Clear saved key (Hapus kunci)');
   clearBtn.type = 'button';
   const statusLine = el('p', 'kk-status');
   const privacyNote = el('p', 'kk-note', 'Kunci Anda tidak pernah dikirim ke situs ini, ke peer, atau ke log. Kunci hanya dikirim ke router yang Anda pilih, sebagai header Authorization. Hapus kapan saja dengan tombol di atas.');
@@ -233,7 +233,12 @@ export async function boot(mount, opts) {
         ? `Aktif: ${PRESETS[byok.preset]?.label || 'Custom'} · ${byok.baseUrl} · model ${byok.model} · kunci tersimpan di browser ini.`
         : 'Kunci belum diisi — isi kunci lalu Simpan, atau aktifkan mode demo.';
     } else {
-      statusLine.textContent = 'Belum ada kunci — mode demo aktif. Centang/hapus centang mode demo lalu Simpan untuk beralih.';
+      // Pre-fill the selected preset's router + model so a visitor only has
+      // to type a key and press Save (or just send a message).
+      const p = PRESETS[presetSel.value];
+      if (p && p.baseUrl && !baseInput.value) baseInput.value = p.baseUrl;
+      if (p && p.model && !modelInput.value) modelInput.value = p.model;
+      statusLine.textContent = 'Belum ada kunci — mode demo aktif. Isi API key lalu Save and start untuk beralih ke model sungguhan.';
     }
   }
   presetSel.addEventListener('change', () => {
@@ -241,17 +246,23 @@ export async function boot(mount, opts) {
     if (p && p.baseUrl) baseInput.value = p.baseUrl;
     if (p && p.model) modelInput.value = p.model;
   });
+  // Typing a key means the visitor wants the real model: leave demo mode.
+  keyInput.addEventListener('input', () => {
+    if (keyInput.value.trim()) demoBox.checked = false;
+  });
   saveBtn.addEventListener('click', () => {
+    if (keyInput.value.trim()) demoBox.checked = false;
     if (demoBox.checked) {
       saveByok(null);
       byok = null;
       log('info', 'demo mode enabled by visitor (no LLM calls).');
     } else {
+      const p = PRESETS[presetSel.value];
       byok = {
         preset: presetSel.value,
-        baseUrl: baseInput.value.trim().replace(/\/$/, ''),
-        model: modelInput.value.trim(),
-        key: keyInput.value.trim(),
+        baseUrl: (baseInput.value.trim() || (p && p.baseUrl) || '').replace(/\/$/, ''),
+        model: modelInput.value.trim() || (p && p.model) || '',
+        key: keyInput.value.trim() || (byok && byok.key) || '',
       };
       if (!byok.baseUrl || !byok.model || !byok.key) {
         statusLine.textContent = 'Lengkapi router, model, dan kunci — atau aktifkan mode demo.';
@@ -326,8 +337,9 @@ export async function boot(mount, opts) {
       for (const [k, v] of lines) ul.append(el('li', '', `${k}: ${v}`));
       dlg.append(ul);
       dlg.append(el('p', 'kk-note', 'Periksa dulu — aksi ini mengubah data di situs ini. Model tidak bisa mengonfirmasi sendiri.'));
-      const ok = el('button', 'kk-btn', 'Ya, jalankan');
-      const no = el('button', 'kk-btn kk-btn-ghost', 'Batal');
+      const ok = el('button', 'kk-btn', 'Ya, jalankan (Confirm)');
+      const no = el('button', 'kk-btn kk-btn-ghost kk-cancel', 'Cancel (Batal)');
+      no.dataset.d = 'cancel';
       ok.addEventListener('click', () => { overlay.remove(); resolve(true); });
       no.addEventListener('click', () => { overlay.remove(); resolve(false); });
       dlg.append(ok, no);
@@ -501,7 +513,25 @@ export async function boot(mount, opts) {
     const state = { calls: 0, startedAt: Date.now() };
     try {
       let answer;
-      const isDemo = demoBox.checked || !byok;
+      // A key typed in settings activates BYOK on send, even without Save.
+      if (keyInput.value.trim()) {
+        const p = PRESETS[presetSel.value];
+        const profile = {
+          preset: presetSel.value,
+          baseUrl: (baseInput.value.trim() || (p && p.baseUrl) || '').replace(/\/$/, ''),
+          model: modelInput.value.trim() || (p && p.model) || '',
+          key: keyInput.value.trim(),
+        };
+        if (profile.baseUrl && profile.model) {
+          byok = profile;
+          demoBox.checked = false;
+          saveByok(byok);
+          keyInput.value = '';
+          refreshSettingsUI();
+          log('info', `BYOK activated on send: router ${byok.baseUrl}, model ${byok.model}.`);
+        }
+      }
+      const isDemo = demoBox.checked || !byok || !byok.key;
       if (isDemo) {
         log('info', 'demo mode: answering locally, no LLM call.');
         answer = demoAnswer(text);
